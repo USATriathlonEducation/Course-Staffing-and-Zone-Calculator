@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Staffing &amp; Zone Calculator | USA Triathlon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #003B5C;
+            --bright-blue: #00A3E0;
+            --red: #E4002B;
+            --white: #FFFFFF;
+            --light-gray: #F5F7FA;
+            --medium-gray: #E1E5EB;
+            --dark-gray: #2D3748;
+            --text-gray: #4A5568;
+            --green: #28A745;
+            --orange: #F5A623;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--light-gray);
+            color: var(--dark-gray);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header Banner */
+        .header {
+            background: linear-gradient(135deg, var(--navy) 0%, #002740 100%);
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 59, 92, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(0, 163, 224, 0.1) 100%);
+            pointer-events: none;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--red) 0%, var(--red) 33%, var(--white) 33%, var(--white) 66%, var(--bright-blue) 66%, var(--bright-blue) 100%);
+        }
+
+        .logo-container {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-container img {
+            height: 60px;
+            width: auto;
+        }
+
+        .header-content {
+            flex: 1;
+        }
+
+        .header h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--white);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .header p {
+            color: var(--bright-blue);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Instructions Panel */
+        .instructions {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--bright-blue);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .instructions h3 {
+            font-family: 'Oswald', sans-serif;
+            color: var(--navy);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 0.75rem;
+        }
+
+        .instructions p {
+            color: var(--text-gray);
+            font-size: 0.95rem;
+        }
+
+        /* Grid Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Input Panel */
+        .input-panel {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: var(--navy);
+            color: var(--white);
+            padding: 1rem 1.5rem;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .panel-header svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--bright-blue);
+        }
+
+        .panel-content {
+            padding: 1.5rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 1.5rem 0 1rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--medium-gray);
+        }
+
+        .section-header:first-child {
+            margin-top: 0;
+        }
+
+        .section-header h4 {
+            font-family: 'Oswald', sans-serif;
+            color: var(--navy);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .section-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            color: white;
+        }
+
+        .section-icon.course { background: var(--bright-blue); }
+        .section-icon.safety { background: var(--red); }
+        .section-icon.staff { background: var(--navy); }
+        .section-icon.equipment { background: var(--green); }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: 0.4rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border: 2px solid var(--medium-gray);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-family: 'Source Sans Pro', sans-serif;
+            transition: all 0.2s ease;
+            background: var(--white);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--bright-blue);
+            box-shadow: 0 0 0 3px rgba(0, 163, 224, 0.15);
+        }
+
+        .input-hint {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            margin-top: 0.25rem;
+        }
+
+        /* Checkbox Styling */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--bright-blue);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        /* Calculate Button */
+        .calculate-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--red) 0%, #c4001f 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1.5rem;
+            box-shadow: 0 4px 15px rgba(228, 0, 43, 0.3);
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(228, 0, 43, 0.4);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Results Panel */
+        .results-panel {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .results-header {
+            background: var(--navy);
+            color: var(--white);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .results-header h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .print-btn {
+            background: var(--bright-blue);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .print-btn:hover {
+            background: #008bc4;
+        }
+
+        .print-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .results-content {
+            padding: 1.5rem;
+        }
+
+        /* Summary Stats */
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--light-gray) 0%, var(--white) 100%);
+            border-radius: 10px;
+            padding: 1.25rem;
+            text-align: center;
+            border: 1px solid var(--medium-gray);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .stat-card.zones::before { background: var(--bright-blue); }
+        .stat-card.staff::before { background: var(--navy); }
+        .stat-card.volunteers::before { background: var(--green); }
+        .stat-card.safety::before { background: var(--red); }
+
+        .stat-card h5 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-gray);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-card .value {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .stat-card.zones .value { color: var(--bright-blue); }
+        .stat-card.staff .value { color: var(--navy); }
+        .stat-card.volunteers .value { color: var(--green); }
+        .stat-card.safety .value { color: var(--red); }
+
+        .stat-card .sublabel {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            margin-top: 0.25rem;
+        }
+
+        /* Results Sections */
+        .result-section {
+            background: var(--light-gray);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-section h4 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--navy);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-section h4 .icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: white;
+        }
+
+        /* Zone Table */
+        .zone-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .zone-table thead {
+            background: var(--navy);
+            color: var(--white);
+        }
+
+        .zone-table th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            font-size: 0.8rem;
+        }
+
+        .zone-table tbody tr {
+            border-bottom: 1px solid var(--medium-gray);
+            transition: background 0.2s ease;
+        }
+
+        .zone-table tbody tr:hover {
+            background: var(--light-gray);
+        }
+
+        .zone-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .zone-table td {
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .zone-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .zone-badge.bike { background: rgba(228, 0, 43, 0.15); color: var(--red); }
+        .zone-badge.run { background: rgba(0, 59, 92, 0.15); color: var(--navy); }
+
+        /* Equipment List */
+        .equipment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .equipment-item {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .equipment-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .equipment-details h6 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: 0.15rem;
+        }
+
+        .equipment-details span {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--bright-blue);
+        }
+
+        /* Supply Kit */
+        .supply-kit {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .supply-kit h5 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.9rem;
+            color: var(--navy);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .supply-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .supply-item {
+            background: var(--light-gray);
+            padding: 0.35rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--dark-gray);
+        }
+
+        /* Recommendations Box */
+        .recommendations {
+            background: linear-gradient(135deg, rgba(0, 163, 224, 0.08) 0%, rgba(0, 163, 224, 0.02) 100%);
+            border: 1px solid rgba(0, 163, 224, 0.2);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .recommendations h5 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.9rem;
+            color: var(--bright-blue);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendations li {
+            font-size: 0.9rem;
+            color: var(--dark-gray);
+            padding: 0.35rem 0;
+            padding-left: 1.25rem;
+            position: relative;
+        }
+
+        .recommendations li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--green);
+            font-weight: bold;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-gray);
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1.5rem;
+            fill: var(--medium-gray);
+        }
+
+        .empty-state h4 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.2rem;
+            color: var(--dark-gray);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+            }
+
+            .header {
+                background: var(--navy) !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .input-panel {
+                display: none;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 0;
+            }
+
+            .results-panel {
+                box-shadow: none;
+            }
+
+            .print-btn {
+                display: none;
+            }
+
+            .stat-card::before,
+            .zone-table thead {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                padding: 1.25rem;
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .equipment-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo-container">
+            <!-- USA Triathlon Events Logo -->
+            <img src="https://raw.githubusercontent.com/JustinTrolle/USAT-Images/69b6aab23b4b83a5a48a695384609d41462aac46/USA_Triathlon_Events_Logo_Transparent.png" alt="USA Triathlon Events Logo">
+        </div>
+        <div class="header-content">
+            <h1>Course Staffing &amp; Zone Calculator</h1>
+            <p>Plan volunteer &amp; staff deployment for your bike and run courses</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="instructions">
+            <h3>How to Use This Calculator</h3>
+            <p>Enter your course details including distances, intersections, turns, and hazard areas. The calculator will recommend the optimal number of course zones, staffing requirements, and equipment needs based on USA Triathlon best practices.</p>
+        </div>
+
+        <div class="main-grid">
+            <div class="input-panel">
+                <div class="panel-header">
+                    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    Course Configuration
+                </div>
+                <div class="panel-content">
+                    <!-- Course Details Section -->
+                    <div class="section-header">
+                        <div class="section-icon course">🗺️</div>
+                        <h4>Course Details</h4>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Bike Course Distance</label>
+                        <div class="form-row">
+                            <input type="number" id="bikeDistance" value="40" min="0" step="0.5">
+                            <select id="bikeUnit">
+                                <option value="km">Kilometers</option>
+                                <option value="miles" selected>Miles</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Run Course Distance</label>
+                        <div class="form-row">
+                            <input type="number" id="runDistance" value="10" min="0" step="0.5">
+                            <select id="runUnit">
+                                <option value="km">Kilometers</option>
+                                <option value="miles" selected>Miles</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Course Type</label>
+                        <select id="courseType">
+                            <option value="open">Open Course (shared with traffic)</option>
+                            <option value="closed">Closed Course (roads closed)</option>
+                            <option value="partial">Partial Closure</option>
+                        </select>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="multiLoop">
+                        <label for="multiLoop">Multi-loop course</label>
+                    </div>
+
+                    <!-- Safety Points Section -->
+                    <div class="section-header">
+                        <div class="section-icon safety">⚠️</div>
+                        <h4>Safety Points</h4>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Number of Intersections (Bike)</label>
+                        <input type="number" id="bikeIntersections" value="8" min="0">
+                        <div class="input-hint">Include all controlled intersections</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Number of Intersections (Run)</label>
+                        <input type="number" id="runIntersections" value="4" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Number of Turns (Bike)</label>
+                        <input type="number" id="bikeTurns" value="12" min="0">
+                        <div class="input-hint">All directional changes requiring signage</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Number of Turns (Run)</label>
+                        <input type="number" id="runTurns" value="6" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Hazard Areas (total)</label>
+                        <input type="number" id="hazardAreas" value="3" min="0">
+                        <div class="input-hint">Sharp turns, rough roads, railroad crossings, etc.</div>
+                    </div>
+
+                    <!-- Staffing Preferences -->
+                    <div class="section-header">
+                        <div class="section-icon staff">👥</div>
+                        <h4>Staffing Preferences</h4>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Expected Athlete Count</label>
+                        <input type="number" id="athleteCount" value="500" min="0" step="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Staff Per Zone Team</label>
+                        <input type="number" id="staffPerZone" value="3" min="2" max="5">
+                        <div class="input-hint">Recommended: 2-3 for small events, 3-5 for large</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Marshals Per Intersection</label>
+                        <input type="number" id="marshalsPerIntersection" value="2" min="1" max="4">
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="includeAidStations" checked>
+                        <label for="includeAidStations">Include aid station staffing</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="includeMedical" checked>
+                        <label for="includeMedical">Include medical support positions</label>
+                    </div>
+
+                    <button class="calculate-btn" onclick="calculateStaffing()">
+                        Calculate Staffing Needs
+                    </button>
+                </div>
+            </div>
+
+            <div class="results-panel">
+                <div class="results-header">
+                    <h3>Staffing &amp; Zone Results</h3>
+                    <button class="print-btn" onclick="window.print()">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+                        Print
+                    </button>
+                </div>
+                <div class="results-content" id="resultsContent">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                        <h4>Enter Course Details</h4>
+                        <p>Configure your course parameters and click "Calculate Staffing Needs" to see recommended zones, staff, and equipment.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateStaffing() {
+            // Get inputs
+            const bikeDistance = parseFloat(document.getElementById('bikeDistance').value) || 0;
+            const bikeUnit = document.getElementById('bikeUnit').value;
+            const runDistance = parseFloat(document.getElementById('runDistance').value) || 0;
+            const runUnit = document.getElementById('runUnit').value;
+            const courseType = document.getElementById('courseType').value;
+            const isMultiLoop = document.getElementById('multiLoop').checked;
+
+            const bikeIntersections = parseInt(document.getElementById('bikeIntersections').value) || 0;
+            const runIntersections = parseInt(document.getElementById('runIntersections').value) || 0;
+            const bikeTurns = parseInt(document.getElementById('bikeTurns').value) || 0;
+            const runTurns = parseInt(document.getElementById('runTurns').value) || 0;
+            const hazardAreas = parseInt(document.getElementById('hazardAreas').value) || 0;
+
+            const athleteCount = parseInt(document.getElementById('athleteCount').value) || 0;
+            const staffPerZone = parseInt(document.getElementById('staffPerZone').value) || 3;
+            const marshalsPerIntersection = parseInt(document.getElementById('marshalsPerIntersection').value) || 2;
+            const includeAidStations = document.getElementById('includeAidStations').checked;
+            const includeMedical = document.getElementById('includeMedical').checked;
+
+            // Convert to miles for calculations
+            const bikeDistanceMiles = bikeUnit === 'km' ? bikeDistance * 0.621371 : bikeDistance;
+            const runDistanceMiles = runUnit === 'km' ? runDistance * 0.621371 : runDistance;
+
+            // Calculate zones
+            // Rule: ~5 miles per zone for bike, ~2 miles per zone for run
+            let bikeZones = Math.ceil(bikeDistanceMiles / 5);
+            let runZones = Math.ceil(runDistanceMiles / 2);
+
+            // Adjust for complexity
+            if (bikeIntersections > 10) bikeZones = Math.max(bikeZones, Math.ceil(bikeIntersections / 4));
+            if (runIntersections > 5) runZones = Math.max(runZones, Math.ceil(runIntersections / 3));
+
+            // Multi-loop reduces zones needed
+            if (isMultiLoop) {
+                bikeZones = Math.max(2, Math.ceil(bikeZones * 0.7));
+                runZones = Math.max(1, Math.ceil(runZones * 0.7));
+            }
+
+            const totalZones = bikeZones + runZones;
+
+            // Calculate staff needs
+            const zoneStaff = totalZones * staffPerZone;
+            const intersectionMarshals = (bikeIntersections + runIntersections) * marshalsPerIntersection;
+            const hazardMarshals = hazardAreas * 2;
+            const turnMarshals = Math.ceil((bikeTurns + runTurns) * 0.5); // Not all turns need marshals
+
+            // Aid stations (every 3 miles on bike, every 1.5 miles on run)
+            const bikeAidStations = includeAidStations ? Math.floor(bikeDistanceMiles / 3) : 0;
+            const runAidStations = includeAidStations ? Math.floor(runDistanceMiles / 1.5) : 0;
+            const aidStationStaff = (bikeAidStations + runAidStations) * 4; // 4 per station
+
+            // Medical positions
+            let medicalPositions = 0;
+            let medicalStaff = 0;
+            if (includeMedical) {
+                medicalPositions = Math.ceil((bikeDistanceMiles + runDistanceMiles) / 8) + 1; // Plus finish
+                medicalStaff = medicalPositions * 2;
+            }
+
+            // Mobile support vehicles
+            const leadVehicle = 1;
+            const tailVehicle = 1;
+            const sagVehicles = Math.ceil(athleteCount / 200);
+            const officialMotorcycles = athleteCount > 300 ? 2 : 1;
+            const vehicleStaff = (leadVehicle + tailVehicle) * 2 + sagVehicles * 2 + officialMotorcycles;
+
+            // Total calculations
+            const totalVolunteers = intersectionMarshals + hazardMarshals + turnMarshals + aidStationStaff;
+            const totalStaff = zoneStaff + vehicleStaff + medicalStaff;
+            const grandTotal = totalVolunteers + totalStaff;
+
+            // Equipment calculations
+            const cones = (bikeTurns + runTurns) * 8 + bikeIntersections * 6 + runIntersections * 4;
+            const barricades = (bikeIntersections + runIntersections) * 2 + hazardAreas * 2;
+            const aFrameSigns = (bikeTurns + runTurns) * 2 + hazardAreas * 3;
+            const directionalSigns = (bikeTurns + runTurns) * 4;
+
+            // Build HTML
+            let html = `
+                <div class="summary-stats">
+                    <div class="stat-card zones">
+                        <h5>Total Zones</h5>
+                        <div class="value">${totalZones}</div>
+                        <div class="sublabel">${bikeZones} bike / ${runZones} run</div>
+                    </div>
+                    <div class="stat-card staff">
+                        <h5>Staff Needed</h5>
+                        <div class="value">${totalStaff}</div>
+                        <div class="sublabel">Paid positions</div>
+                    </div>
+                    <div class="stat-card volunteers">
+                        <h5>Volunteers</h5>
+                        <div class="value">${totalVolunteers}</div>
+                        <div class="sublabel">Course marshals</div>
+                    </div>
+                    <div class="stat-card safety">
+                        <h5>Total Personnel</h5>
+                        <div class="value">${grandTotal}</div>
+                        <div class="sublabel">All positions</div>
+                    </div>
+                </div>
+            `;
+
+            // Zone breakdown
+            html += `
+                <div class="result-section">
+                    <h4><span class="icon" style="background: var(--bright-blue);">🗺️</span> Zone Breakdown</h4>
+                    <table class="zone-table">
+                        <thead>
+                            <tr>
+                                <th>Zone</th>
+                                <th>Course</th>
+                                <th>Coverage</th>
+                                <th>Staff</th>
+                                <th>Key Features</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            // Generate bike zones
+            const bikeMilesPerZone = bikeDistanceMiles / bikeZones;
+            for (let i = 1; i <= bikeZones; i++) {
+                const startMile = Math.round((i - 1) * bikeMilesPerZone * 10) / 10;
+                const endMile = Math.round(i * bikeMilesPerZone * 10) / 10;
+                const intersectionsInZone = Math.ceil(bikeIntersections / bikeZones);
+                const turnsInZone = Math.ceil(bikeTurns / bikeZones);
+
+                html += `
+                    <tr>
+                        <td><strong>Bike Zone ${i}</strong></td>
+                        <td><span class="zone-badge bike">Bike</span></td>
+                        <td>Mile ${startMile} - ${endMile}</td>
+                        <td>${staffPerZone} staff</td>
+                        <td>~${intersectionsInZone} intersections, ~${turnsInZone} turns</td>
+                    </tr>
+                `;
+            }
+
+            // Generate run zones
+            const runMilesPerZone = runDistanceMiles / runZones;
+            for (let i = 1; i <= runZones; i++) {
+                const startMile = Math.round((i - 1) * runMilesPerZone * 10) / 10;
+                const endMile = Math.round(i * runMilesPerZone * 10) / 10;
+                const intersectionsInZone = Math.ceil(runIntersections / runZones);
+                const turnsInZone = Math.ceil(runTurns / runZones);
+
+                html += `
+                    <tr>
+                        <td><strong>Run Zone ${i}</strong></td>
+                        <td><span class="zone-badge run">Run</span></td>
+                        <td>Mile ${startMile} - ${endMile}</td>
+                        <td>${staffPerZone} staff</td>
+                        <td>~${intersectionsInZone} intersections, ~${turnsInZone} turns</td>
+                    </tr>
+                `;
+            }
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            // Personnel breakdown
+            html += `
+                <div class="result-section">
+                    <h4><span class="icon" style="background: var(--navy);">👥</span> Personnel Breakdown</h4>
+                    <table class="zone-table">
+                        <thead>
+                            <tr>
+                                <th>Position Type</th>
+                                <th>Count</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Zone Team Staff</td>
+                                <td><strong>${zoneStaff}</strong></td>
+                                <td>${totalZones} zones × ${staffPerZone} staff each</td>
+                            </tr>
+                            <tr>
+                                <td>Intersection Marshals</td>
+                                <td><strong>${intersectionMarshals}</strong></td>
+                                <td>${bikeIntersections + runIntersections} intersections × ${marshalsPerIntersection} each</td>
+                            </tr>
+                            <tr>
+                                <td>Hazard Marshals</td>
+                                <td><strong>${hazardMarshals}</strong></td>
+                                <td>${hazardAreas} hazard areas × 2 each</td>
+                            </tr>
+                            <tr>
+                                <td>Turn Marshals</td>
+                                <td><strong>${turnMarshals}</strong></td>
+                                <td>Key turns only (not all turns)</td>
+                            </tr>
+                            ${includeAidStations ? `
+                            <tr>
+                                <td>Aid Station Staff</td>
+                                <td><strong>${aidStationStaff}</strong></td>
+                                <td>${bikeAidStations + runAidStations} stations × 4 each</td>
+                            </tr>
+                            ` : ''}
+                            ${includeMedical ? `
+                            <tr>
+                                <td>Medical Staff</td>
+                                <td><strong>${medicalStaff}</strong></td>
+                                <td>${medicalPositions} positions × 2 each</td>
+                            </tr>
+                            ` : ''}
+                            <tr>
+                                <td>Vehicle Support Staff</td>
+                                <td><strong>${vehicleStaff}</strong></td>
+                                <td>Lead, tail, ${sagVehicles} SAG, officials</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            // Equipment needs
+            html += `
+                <div class="result-section">
+                    <h4><span class="icon" style="background: var(--green);">🚧</span> Equipment Estimates</h4>
+                    <div class="equipment-grid">
+                        <div class="equipment-item">
+                            <div class="equipment-icon">🔶</div>
+                            <div class="equipment-details">
+                                <h6>Traffic Cones</h6>
+                                <span>${cones}</span>
+                            </div>
+                        </div>
+                        <div class="equipment-item">
+                            <div class="equipment-icon">🚧</div>
+                            <div class="equipment-details">
+                                <h6>Barricades</h6>
+                                <span>${barricades}</span>
+                            </div>
+                        </div>
+                        <div class="equipment-item">
+                            <div class="equipment-icon">⚠️</div>
+                            <div class="equipment-details">
+                                <h6>A-Frame Signs</h6>
+                                <span>${aFrameSigns}</span>
+                            </div>
+                        </div>
+                        <div class="equipment-item">
+                            <div class="equipment-icon">➡️</div>
+                            <div class="equipment-details">
+                                <h6>Directional Signs</h6>
+                                <span>${directionalSigns}</span>
+                            </div>
+                        </div>
+                        <div class="equipment-item">
+                            <div class="equipment-icon">🚗</div>
+                            <div class="equipment-details">
+                                <h6>Support Vehicles</h6>
+                                <span>${leadVehicle + tailVehicle + sagVehicles}</span>
+                            </div>
+                        </div>
+                        <div class="equipment-item">
+                            <div class="equipment-icon">🏍️</div>
+                            <div class="equipment-details">
+                                <h6>Motorcycles</h6>
+                                <span>${officialMotorcycles}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="supply-kit" style="margin-top: 1rem;">
+                        <h5>Zone Team Supply Kit (per team)</h5>
+                        <div class="supply-list">
+                            <span class="supply-item">Orange duct tape</span>
+                            <span class="supply-item">Extra cones (10)</span>
+                            <span class="supply-item">Caution tape</span>
+                            <span class="supply-item">Orange spray chalk</span>
+                            <span class="supply-item">Hi-vis vests</span>
+                            <span class="supply-item">Vehicle Kojak light</span>
+                            <span class="supply-item">Bullhorn</span>
+                            <span class="supply-item">Cold patch & tamper</span>
+                            <span class="supply-item">Push broom</span>
+                            <span class="supply-item">Work gloves</span>
+                            <span class="supply-item">Zip ties</span>
+                            <span class="supply-item">Snips</span>
+                            <span class="supply-item">Trash bags</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Recommendations
+            let recommendations = [];
+            
+            if (courseType === 'open') {
+                recommendations.push('For open courses, ensure police presence at all major intersections');
+                recommendations.push('Brief all marshals on traffic interaction protocols');
+            }
+            
+            if (athleteCount > 500) {
+                recommendations.push('Consider adding an additional SAG vehicle for events over 500 athletes');
+                recommendations.push('Plan for staggered wave starts to reduce course congestion');
+            }
+            
+            if (isMultiLoop) {
+                recommendations.push('Multi-loop courses require clear merge point signage and additional marshals at merge locations');
+                recommendations.push('Consider timing mats at loop start/end for lap counting');
+            }
+            
+            if (hazardAreas > 2) {
+                recommendations.push('With multiple hazard areas, conduct a pre-race safety briefing for all course personnel');
+            }
+
+            recommendations.push('Hold an all-hands meeting the week of the event to align all parties');
+            recommendations.push('Prepare backup communication plan (radios) in case cell service is spotty');
+
+            html += `
+                <div class="recommendations">
+                    <h5>💡 Recommendations</h5>
+                    <ul>
+                        ${recommendations.map(r => `<li>${r}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            document.getElementById('resultsContent').innerHTML = html;
+        }
+
+        // Calculate on page load with default values
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateStaffing();
+        });
+    </script>
+</body>
+</html>
